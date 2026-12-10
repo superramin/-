@@ -97,7 +97,7 @@ python -m http.server 8765 --directory web
 Если меняете **код или оформление**, увеличьте версию кэша в `web/sw.js`:
 
 ```js
-const CACHE_NAME = "namaz-ivanovo-v1.5.0";
+const CACHE_NAME = "namaz-ivanovo-v1.5.2";
 ```
 
 Если меняется только `schedule.json`, версию менять не нужно — расписание загружается в обход кэша.
