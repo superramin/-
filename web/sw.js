@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "namaz-ivanovo-v1.3.0";
+const CACHE_NAME = "namaz-ivanovo-v1.4.1";
 const SHELL = [
   "./",
   "./index.html",

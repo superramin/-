@@ -86,6 +86,11 @@ class Element {
   }
   setAttribute(name, value) {
     this.attributes[name] = String(value);
+    if (name === "open") this.open = true;
+  }
+  removeAttribute(name) {
+    delete this.attributes[name];
+    if (name === "open") this.open = false;
   }
   addEventListener(name, callback) {
     this.listeners[name] = callback;
@@ -110,6 +115,9 @@ const ids = [
   "nextTime", "countdown", "progressFill", "phaseLabel", "sunriseLabel",
   "sectionMeta", "prayerGrid", "upcomingSection", "upcomingGrid", "noteTitle", "noteText", "sourceLabel",
   "updatedLabel", "shareButton", "installButton", "refreshButton",
+  "calendarSection", "calendarMonth", "prevMonth", "nextMonth", "calendarGrid",
+  "dayDialog", "dayClose", "dayTitle", "daySubtitle", "dayBadge", "dayList",
+  "daySunrise", "dayPrev", "dayToday", "dayNext", "dayDone",
   "installDialog", "installClose", "installDone", "installIntro",
   "installSteps", "toast",
 ];
@@ -229,11 +237,32 @@ function text(elements, id) {
     assert(elements.prayerGrid.children[4].className.includes("is-active"), "Isha is active");
     assert.strictEqual(elements.upcomingGrid.children.length, 3, "three upcoming days");
     assert.strictEqual(elements.upcomingGrid.children[0].children[0].children[0].textContent, "11 дек");
+    assert.strictEqual(elements.calendarGrid.children.length, 32, "calendar offset + 31 days");
+    assert.strictEqual(elements.calendarSection.hidden, false, "calendar is visible");
+    assert.strictEqual(elements.prevMonth.disabled, true, "no previous month in data");
+    assert.strictEqual(elements.nextMonth.disabled, true, "no next month in data");
     elements.installButton.listeners.click();
     assert.strictEqual(elements.installDialog.open, true, "iOS install sheet opens");
     assert(elements.installSteps.children.length >= 3, "install steps are present");
+    elements.installDone.listeners.click();
+    elements.upcomingGrid.children[0].listeners.click();
+    assert.strictEqual(elements.dayDialog.open, true, "day sheet opens");
+    assert.strictEqual(text(elements, "dayTitle"), "11 декабря");
+    assert.strictEqual(text(elements, "dayBadge"), "ЗАВТРА");
+    assert.strictEqual(elements.dayList.children.length, 5, "five prayers in day sheet");
+    elements.dayNext.listeners.click();
+    assert.strictEqual(text(elements, "dayTitle"), "12 декабря");
+    elements.dayClose.listeners.click();
+    assert.strictEqual(elements.dayDialog.open, false, "day sheet closes");
+    const calendarDay = elements.calendarGrid.children.find((node) => node.textContent === "20");
+    assert(calendarDay, "calendar day 20 exists");
+    calendarDay.listeners.click();
+    assert.strictEqual(text(elements, "dayTitle"), "20 декабря");
+    assert.strictEqual(elements.dayDialog.open, true, "calendar opens day sheet");
+    elements.dayClose.listeners.click();
     console.log("  ok  after Isha → tomorrow Fajr, Isha active");
     console.log("  ok  upcoming three days rendered");
+    console.log("  ok  calendar and interactive day sheet work");
     console.log("  ok  iOS install sheet opens");
     assert(intervals.length >= 2, "clock and auto-refresh intervals");
   }

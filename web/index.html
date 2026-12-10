@@ -92,6 +92,22 @@
       <div class="upcoming-grid" id="upcomingGrid"></div>
     </section>
 
+    <section class="calendar-section" id="calendarSection" aria-labelledby="calendarHeading" hidden>
+      <div class="section-head calendar-head">
+        <span class="rule" aria-hidden="true"></span>
+        <h3 id="calendarHeading">КАЛЕНДАРЬ</h3>
+        <div class="calendar-month-nav">
+          <button class="month-arrow" id="prevMonth" type="button" aria-label="Предыдущий месяц">‹</button>
+          <span class="calendar-month" id="calendarMonth">—</span>
+          <button class="month-arrow" id="nextMonth" type="button" aria-label="Следующий месяц">›</button>
+        </div>
+      </div>
+      <div class="calendar-weekdays" aria-hidden="true">
+        <span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span>
+      </div>
+      <div class="calendar-grid" id="calendarGrid" aria-label="Календарь расписания"></div>
+    </section>
+
     <section class="note card">
       <div class="note-icon" aria-hidden="true">✦</div>
       <div>
@@ -135,6 +151,30 @@
       <li>Выберите <strong>«На экран „Домой“»</strong> и нажмите «Добавить».</li>
     </ol>
     <button class="button button-primary sheet-action" id="installDone" type="button">Понятно</button>
+  </dialog>
+
+  <dialog class="sheet day-sheet" id="dayDialog">
+    <button class="sheet-close" id="dayClose" type="button" aria-label="Закрыть">×</button>
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <span class="eyebrow" id="dayEyebrow">РАСПИСАНИЕ</span>
+    <div class="day-sheet-head">
+      <div>
+        <h2 id="dayTitle">—</h2>
+        <p id="daySubtitle">—</p>
+      </div>
+      <span class="status-pill" id="dayBadge" hidden>—</span>
+    </div>
+    <div class="day-list" id="dayList"></div>
+    <div class="day-sunrise-row">
+      <span>Восход</span>
+      <strong id="daySunrise">—</strong>
+    </div>
+    <div class="day-nav">
+      <button class="day-nav-button" id="dayPrev" type="button" aria-label="Предыдущий день">←</button>
+      <button class="day-nav-button day-nav-today" id="dayToday" type="button">Сегодня</button>
+      <button class="day-nav-button" id="dayNext" type="button" aria-label="Следующий день">→</button>
+    </div>
+    <button class="button button-primary sheet-action" id="dayDone" type="button">Готово</button>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

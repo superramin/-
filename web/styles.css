@@ -505,10 +505,27 @@ button {
 
 .day-card {
   min-width: 0;
+  width: 100%;
   padding: 10px 9px 9px;
   border: 1px solid rgba(213, 179, 107, 0.14);
   border-radius: 15px;
   background: rgba(12, 27, 42, 0.62);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 180ms ease, border-color 180ms ease, transform 160ms ease;
+}
+
+.day-card:hover {
+  border-color: rgba(213, 179, 107, 0.32);
+  background: rgba(16, 36, 55, 0.8);
+}
+
+.day-card:active {
+  transform: scale(0.98);
 }
 
 .day-head {
@@ -531,6 +548,20 @@ button {
   color: var(--faint);
   font-size: 9px;
   line-height: 1.2;
+}
+
+.day-head-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.day-chevron {
+  color: var(--gold);
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.65;
 }
 
 .day-times {
@@ -560,6 +591,149 @@ button {
 
 .day-time-value.is-maghrib {
   color: var(--gold-soft);
+}
+
+/* ── Calendar ──────────────────────────────────────────────────────────── */
+
+.calendar-section {
+  animation: rise 500ms 150ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.calendar-section[hidden] {
+  display: none;
+}
+
+.calendar-head {
+  gap: 7px;
+}
+
+.calendar-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.month-arrow {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 2px;
+  border: 1px solid var(--gold-line);
+  border-radius: 8px;
+  background: rgba(12, 27, 42, 0.52);
+  color: var(--gold-soft);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 160ms ease, opacity 160ms ease;
+}
+
+.month-arrow:active {
+  background: var(--gold-fill);
+}
+
+.month-arrow:disabled {
+  opacity: 0.26;
+  cursor: default;
+}
+
+.calendar-month {
+  min-width: 88px;
+  color: var(--gold-soft);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 2px 5px;
+  color: var(--faint);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.calendar-day {
+  position: relative;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.calendar-day.has-data {
+  border-color: rgba(213, 179, 107, 0.1);
+  color: var(--text);
+  background: rgba(12, 27, 42, 0.44);
+}
+
+.calendar-day.is-friday {
+  color: var(--gold-soft);
+}
+
+.calendar-day.is-today {
+  border-color: rgba(213, 179, 107, 0.62);
+  color: var(--gold-bright);
+  background: var(--gold-fill);
+  font-weight: 750;
+}
+
+.calendar-day.is-selected {
+  border-color: rgba(213, 179, 107, 0.85);
+}
+
+.calendar-day.is-empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.calendar-day:active.has-data {
+  background: rgba(213, 179, 107, 0.22);
+}
+
+.calendar-day:disabled {
+  cursor: default;
+  opacity: 0.25;
+}
+
+.calendar-day-dot {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--gold);
+  transform: translateX(-50%);
 }
 
 /* ── Note and actions ──────────────────────────────────────────────────── */
@@ -704,6 +878,7 @@ button {
 
 .sheet {
   width: min(100%, 480px);
+  max-height: calc(100dvh - 18px);
   margin: auto auto 0;
   padding: 20px 20px calc(20px + var(--safe-bottom));
   border: 1px solid var(--gold-line);
@@ -713,6 +888,8 @@ button {
   background:
     linear-gradient(160deg, #10243a, #081521 62%, #060c12);
   box-shadow: 0 -24px 70px rgba(0, 0, 0, 0.45);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .sheet::backdrop {
@@ -794,6 +971,141 @@ button {
 .sheet-action {
   width: 100%;
   margin-top: 20px;
+}
+
+/* ── Day detail sheet ──────────────────────────────────────────────────── */
+
+.day-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.day-sheet-head h2 {
+  margin: 7px 0 0;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.day-sheet-head p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.day-sheet-head .status-pill {
+  margin-top: 9px;
+  flex-shrink: 0;
+}
+
+.day-list {
+  margin-top: 15px;
+  border-top: 1px solid rgba(213, 179, 107, 0.15);
+}
+
+.day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 2px;
+  border-bottom: 1px solid rgba(213, 179, 107, 0.1);
+}
+
+.day-row.is-active {
+  margin: 3px -7px;
+  padding: 9px 9px;
+  border: 1px solid rgba(213, 179, 107, 0.45);
+  border-radius: 10px;
+  background: var(--gold-fill);
+}
+
+.day-row.is-next {
+  border-bottom-color: rgba(213, 179, 107, 0.32);
+}
+
+.day-row-name {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.day-row.is-active .day-row-name,
+.day-row.is-active .day-row-time {
+  color: var(--gold-bright);
+}
+
+.day-row-time {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+
+.day-row-state {
+  margin-left: 7px;
+  color: var(--gold);
+  font-size: 7px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+.day-sunrise-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: var(--faint);
+  background: rgba(213, 179, 107, 0.045);
+  font-size: 10px;
+}
+
+.day-sunrise-row strong {
+  color: var(--gold-soft);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-nav {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.day-nav-button {
+  min-height: 38px;
+  border: 1px solid var(--gold-line);
+  border-radius: 11px;
+  color: var(--gold-soft);
+  background: rgba(12, 27, 42, 0.54);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.day-nav-button:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.day-nav-today {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.day-sheet .sheet-action {
+  margin-top: 10px;
 }
 
 /* ── Toast ─────────────────────────────────────────────────────────────── */

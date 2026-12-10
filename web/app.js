@@ -48,6 +48,22 @@
     prayerGrid: document.getElementById("prayerGrid"),
     upcomingSection: document.getElementById("upcomingSection"),
     upcomingGrid: document.getElementById("upcomingGrid"),
+    calendarSection: document.getElementById("calendarSection"),
+    calendarMonth: document.getElementById("calendarMonth"),
+    prevMonth: document.getElementById("prevMonth"),
+    nextMonth: document.getElementById("nextMonth"),
+    calendarGrid: document.getElementById("calendarGrid"),
+    dayDialog: document.getElementById("dayDialog"),
+    dayClose: document.getElementById("dayClose"),
+    dayTitle: document.getElementById("dayTitle"),
+    daySubtitle: document.getElementById("daySubtitle"),
+    dayBadge: document.getElementById("dayBadge"),
+    dayList: document.getElementById("dayList"),
+    daySunrise: document.getElementById("daySunrise"),
+    dayPrev: document.getElementById("dayPrev"),
+    dayToday: document.getElementById("dayToday"),
+    dayNext: document.getElementById("dayNext"),
+    dayDone: document.getElementById("dayDone"),
     noteTitle: document.getElementById("noteTitle"),
     noteText: document.getElementById("noteText"),
     sourceLabel: document.getElementById("sourceLabel"),
@@ -71,6 +87,9 @@
     lastFetchAt: 0,
     lastGridSignature: "",
     lastUpcomingSignature: "",
+    lastCalendarSignature: "",
+    calendarMonthKey: null,
+    selectedDayKey: null,
     updatedCache: null,
     deferredPrompt: null,
     toastTimer: null,
@@ -146,6 +165,26 @@
   }
 
   function monthBadge(parts) {
+    return `${MONTHS_UPPER[parts.month - 1]} ${parts.year}`;
+  }
+
+  function dateKey(parts) {
+    return `${parts.year}-${pad2(parts.month)}-${pad2(parts.day)}`;
+  }
+
+  function sameDay(a, b) {
+    return a.year === b.year && a.month === b.month && a.day === b.day;
+  }
+
+  function parseMonthKey(key) {
+    const match = /^(\d{4})-(\d{2})$/.exec(String(key || ""));
+    if (!match) return null;
+    return { year: Number(match[1]), month: Number(match[2]) };
+  }
+
+  function monthTitleFromKey(key) {
+    const parts = parseMonthKey(key);
+    if (!parts) return "—";
     return `${MONTHS_UPPER[parts.month - 1]} ${parts.year}`;
   }
 
@@ -381,6 +420,7 @@
       if (!day) break;
       days.push({
         dateParts,
+        dateKey: dateKey(dateParts),
         fajr: displayTime(day.fajr),
         maghrib: displayTime(day.maghrib),
       });
@@ -404,15 +444,21 @@
       return;
     }
 
-    const signature = days.map((item) => `${item.dateParts.day}|${item.fajr}|${item.maghrib}`).join(",");
+    const signature = days.map((item) => `${item.dateKey}|${item.fajr}|${item.maghrib}`).join(",");
     if (signature === state.lastUpcomingSignature) return;
     state.lastUpcomingSignature = signature;
     els.upcomingSection.hidden = false;
 
     const fragment = document.createDocumentFragment();
     for (const item of days) {
-      const card = document.createElement("div");
+      const card = document.createElement("button");
+      card.type = "button";
       card.className = "day-card";
+      card.setAttribute(
+        "aria-label",
+        `Открыть расписание на ${item.dateParts.day} ${MONTHS_GENITIVE[item.dateParts.month - 1]}`
+      );
+      card.addEventListener("click", () => openDay(item.dateParts));
 
       const head = document.createElement("div");
       head.className = "day-head";
@@ -422,7 +468,14 @@
       const week = document.createElement("span");
       week.className = "day-week";
       week.textContent = WEEKDAYS_SHORT[item.dateParts.weekday];
-      head.append(date, week);
+      const chevron = document.createElement("span");
+      chevron.className = "day-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      chevron.textContent = "›";
+      const meta = document.createElement("span");
+      meta.className = "day-head-meta";
+      meta.append(week, chevron);
+      head.append(date, meta);
 
       const times = document.createElement("div");
       times.className = "day-times";
@@ -452,6 +505,224 @@
     els.upcomingGrid.replaceChildren(fragment);
   }
 
+  function calendarKeys(schedule) {
+    return Object.keys(schedule.months).sort();
+  }
+
+  function partsFromKey(key, day) {
+    const parsed = parseMonthKey(key);
+    if (!parsed) return null;
+    const weekday = new Date(Date.UTC(parsed.year, parsed.month - 1, day)).getUTCDay();
+    return { year: parsed.year, month: parsed.month, day, weekday };
+  }
+
+  function resolveCalendarMonth(schedule) {
+    const keys = calendarKeys(schedule);
+    if (!keys.length) return null;
+    if (state.calendarMonthKey && schedule.months[state.calendarMonthKey]) {
+      return state.calendarMonthKey;
+    }
+    const todayKey = monthKey(moscowParts(Date.now()));
+    if (schedule.months[todayKey]) return todayKey;
+    return keys[0];
+  }
+
+  function renderCalendar(schedule, model) {
+    if (!schedule) {
+      els.calendarSection.hidden = true;
+      els.calendarGrid.replaceChildren();
+      state.lastCalendarSignature = "";
+      return;
+    }
+
+    const keys = calendarKeys(schedule);
+    const key = resolveCalendarMonth(schedule);
+    if (!key) {
+      els.calendarSection.hidden = true;
+      els.calendarGrid.replaceChildren();
+      state.lastCalendarSignature = "";
+      return;
+    }
+
+    state.calendarMonthKey = key;
+    const parsed = parseMonthKey(key);
+    const todayParts = moscowParts(Date.now());
+    const monthData = schedule.months[key];
+    const signature = [
+      key,
+      dateKey(todayParts),
+      state.selectedDayKey || "",
+      monthData.days.map((day) => day.fajr + day.maghrib).join(","),
+    ].join("|");
+    if (signature === state.lastCalendarSignature) return;
+    state.lastCalendarSignature = signature;
+    els.calendarSection.hidden = false;
+    setText(els.calendarMonth, monthTitleFromKey(key));
+
+    const index = keys.indexOf(key);
+    els.prevMonth.disabled = index <= 0;
+    els.nextMonth.disabled = index < 0 || index >= keys.length - 1;
+
+    const fragment = document.createDocumentFragment();
+    const firstWeekday = new Date(Date.UTC(parsed.year, parsed.month - 1, 1)).getUTCDay();
+    const offset = (firstWeekday + 6) % 7;
+
+    for (let blank = 0; blank < offset; blank += 1) {
+      const empty = document.createElement("span");
+      empty.className = "calendar-day is-empty";
+      fragment.append(empty);
+    }
+
+    const total = monthLength(parsed.year, parsed.month);
+    for (let day = 1; day <= total; day += 1) {
+      const parts = partsFromKey(key, day);
+      const exists = monthData.days.some((item) => item.day === day);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "calendar-day";
+      button.textContent = String(day);
+      button.setAttribute(
+        "aria-label",
+        `${day} ${MONTHS_GENITIVE[parsed.month - 1]}${exists ? "" : ", нет расписания"}`
+      );
+
+      if (exists) {
+        button.classList.add("has-data");
+        if (parts.weekday === 5) button.classList.add("is-friday");
+        if (sameDay(parts, todayParts)) button.classList.add("is-today");
+        if (dateKey(parts) === state.selectedDayKey) button.classList.add("is-selected");
+        button.addEventListener("click", () => openDay(parts));
+      } else {
+        button.disabled = true;
+      }
+      fragment.append(button);
+    }
+
+    els.calendarGrid.replaceChildren(fragment);
+  }
+
+  function setDayBadge(text, variant) {
+    if (!text) {
+      els.dayBadge.hidden = true;
+      return;
+    }
+    els.dayBadge.hidden = false;
+    els.dayBadge.className = `status-pill${variant ? ` ${variant}` : ""}`;
+    setText(els.dayBadge, text);
+  }
+
+  function renderDayDialog(parts, day) {
+    const todayParts = moscowParts(Date.now());
+    const tomorrowParts = shiftDate(todayParts, 1);
+    const isToday = sameDay(parts, todayParts);
+    const isTomorrow = sameDay(parts, tomorrowParts);
+    const todayModel = isToday ? buildModel(state.schedule, Date.now()) : null;
+
+    setText(els.dayTitle, `${parts.day} ${MONTHS_GENITIVE[parts.month - 1]}`);
+    setText(els.daySubtitle, `${WEEKDAYS_FULL[parts.weekday]} · ${parts.year}`);
+
+    if (isToday) {
+      setDayBadge("СЕГОДНЯ", null);
+    } else if (isTomorrow) {
+      setDayBadge("ЗАВТРА", "is-next");
+    } else {
+      setDayBadge(null, null);
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (let index = 0; index < PRAYERS.length; index += 1) {
+      const prayer = PRAYERS[index];
+      const row = document.createElement("div");
+      row.className = "day-row";
+      if (todayModel && index === todayModel.activeIndex) {
+        row.classList.add("is-active");
+      } else if (todayModel && index === todayModel.nextIndex) {
+        row.classList.add("is-next");
+      }
+
+      const name = document.createElement("span");
+      name.className = "day-row-name";
+      name.textContent = prayer.name;
+
+      const right = document.createElement("span");
+      if (todayModel && index === todayModel.activeIndex) {
+        const stateLabel = document.createElement("span");
+        stateLabel.className = "day-row-state";
+        stateLabel.textContent = "СЕЙЧАС";
+        right.append(stateLabel);
+      } else if (todayModel && index === todayModel.nextIndex) {
+        const stateLabel = document.createElement("span");
+        stateLabel.className = "day-row-state";
+        stateLabel.textContent = "ДАЛЕЕ";
+        right.append(stateLabel);
+      }
+
+      const time = document.createElement("strong");
+      time.className = "day-row-time";
+      time.textContent = displayTime(day[prayer.key]);
+      right.append(time);
+      row.append(name, right);
+      fragment.append(row);
+    }
+    els.dayList.replaceChildren(fragment);
+    setText(els.daySunrise, displayTime(day.sunrise));
+
+    const previous = shiftDate(parts, -1);
+    const next = shiftDate(parts, 1);
+    els.dayPrev.disabled = !dayFor(state.schedule, previous);
+    els.dayNext.disabled = !dayFor(state.schedule, next);
+    els.dayToday.disabled = isToday;
+  }
+
+  function openDay(parts) {
+    if (!state.schedule) {
+      showToast("Расписание ещё не загружено");
+      return;
+    }
+    const day = dayFor(state.schedule, parts);
+    if (!day) {
+      showToast("На эту дату расписания пока нет");
+      return;
+    }
+
+    state.selectedDayKey = dateKey(parts);
+    const selectedMonth = `${parts.year}-${pad2(parts.month)}`;
+    if (state.schedule.months[selectedMonth]) state.calendarMonthKey = selectedMonth;
+    state.lastCalendarSignature = "";
+    renderCalendar(state.schedule, state.model);
+    renderDayDialog(parts, day);
+
+    if (!els.dayDialog.open) {
+      if (typeof els.dayDialog.showModal === "function") els.dayDialog.showModal();
+      else els.dayDialog.setAttribute("open", "");
+    }
+  }
+
+  function closeDay() {
+    if (els.dayDialog.open) els.dayDialog.close();
+    else els.dayDialog.removeAttribute("open");
+  }
+
+  function moveDay(offset) {
+    if (!state.selectedDayKey) return;
+    const parsed = state.selectedDayKey.split("-").map(Number);
+    const parts = partsFromKey(`${parsed[0]}-${pad2(parsed[1])}`, parsed[2]);
+    if (!parts) return;
+    openDay(shiftDate(parts, offset));
+  }
+
+  function moveMonth(offset) {
+    if (!state.schedule) return;
+    const keys = calendarKeys(state.schedule);
+    const current = state.calendarMonthKey;
+    const index = keys.indexOf(current);
+    const target = keys[index + offset];
+    if (!target) return;
+    state.calendarMonthKey = target;
+    state.lastCalendarSignature = "";
+    renderCalendar(state.schedule, state.model);
+  }
+
   function render() {
     const schedule = state.schedule;
     const now = Date.now();
@@ -477,6 +748,7 @@
       setText(els.updatedLabel, "нет данных");
       els.progressFill.style.width = "0%";
       renderUpcoming(null, null);
+      renderCalendar(null, null);
       renderGrid(null);
       return;
     }
@@ -502,6 +774,7 @@
       setText(els.updatedLabel, schedule.updatedAt ? `обновлено ${formatUpdated(schedule.updatedAt)}` : "нет данных");
       els.progressFill.style.width = "0%";
       renderUpcoming(schedule, model);
+      renderCalendar(schedule, model);
       renderGrid(model);
       return;
     }
@@ -542,6 +815,7 @@
     }
 
     renderUpcoming(schedule, model);
+    renderCalendar(schedule, model);
     renderGrid(model);
   }
 
@@ -735,6 +1009,26 @@
     els.installDone.addEventListener("click", () => els.installDialog.close());
     els.installDialog.addEventListener("click", (event) => {
       if (event.target === els.installDialog) els.installDialog.close();
+    });
+
+    els.prevMonth.addEventListener("click", () => moveMonth(-1));
+    els.nextMonth.addEventListener("click", () => moveMonth(1));
+    els.dayClose.addEventListener("click", closeDay);
+    els.dayDone.addEventListener("click", closeDay);
+    els.dayPrev.addEventListener("click", () => moveDay(-1));
+    els.dayNext.addEventListener("click", () => moveDay(1));
+    els.dayToday.addEventListener("click", () => openDay(moscowParts(Date.now())));
+    els.dayDialog.addEventListener("click", (event) => {
+      if (event.target === els.dayDialog) closeDay();
+    });
+    els.dayDialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        moveDay(-1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        moveDay(1);
+      }
     });
 
     window.addEventListener("beforeinstallprompt", (event) => {
