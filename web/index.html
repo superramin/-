@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#07121D">
+  <meta name="description" content="Расписание намазов для Иваново. Следующий намаз, обратный отсчёт и время на сегодня.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Намазы">
+  <title>Намазы · Иваново</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="geo geo-one"></span>
+    <span class="geo geo-two"></span>
+    <span class="geo geo-three"></span>
+  </div>
+
+  <main class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <div class="brand-copy">
+          <h1>ИВАНОВО</h1>
+          <p id="dateLine">Загрузка расписания…</p>
+        </div>
+      </div>
+
+      <div class="top-side">
+        <div class="month-badge">
+          <span id="monthBadge">—</span>
+          <span class="month-zone">МСК</span>
+        </div>
+        <button class="icon-button" id="shareButton" type="button" aria-label="Поделиться приложением">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4 4m-4-4L8 8M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero card" aria-labelledby="nextName">
+      <div class="hero-head">
+        <span class="eyebrow" id="nextLabel">СЛЕДУЮЩИЙ НАМАЗ</span>
+        <span class="status-pill" id="statusPill">—</span>
+      </div>
+
+      <div class="hero-main">
+        <div class="hero-name">
+          <h2 id="nextName">—</h2>
+          <p id="nextMeta">—</p>
+        </div>
+        <div class="hero-time">
+          <span class="time-value" id="nextTime">—:—</span>
+          <span class="countdown" id="countdown">—</span>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <div class="progress-track" aria-hidden="true">
+          <span class="progress-fill" id="progressFill"></span>
+        </div>
+        <div class="hero-foot-copy">
+          <span id="phaseLabel">Сегодня</span>
+          <span id="sunriseLabel">Восход —</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="schedule" aria-labelledby="todayHeading">
+      <div class="section-head">
+        <span class="rule" aria-hidden="true"></span>
+        <h3 id="todayHeading">СЕГОДНЯ</h3>
+        <span class="section-meta" id="sectionMeta">—</span>
+      </div>
+      <div class="prayer-grid" id="prayerGrid" aria-label="Расписание намазов на сегодня"></div>
+    </section>
+
+    <section class="upcoming" id="upcomingSection" aria-labelledby="upcomingHeading" hidden>
+      <div class="section-head">
+        <span class="rule" aria-hidden="true"></span>
+        <h3 id="upcomingHeading">СЛЕДУЮЩИЕ ДНИ</h3>
+        <span class="section-meta">Фаджр · Магриб</span>
+      </div>
+      <div class="upcoming-grid" id="upcomingGrid"></div>
+    </section>
+
+    <section class="note card">
+      <div class="note-icon" aria-hidden="true">✦</div>
+      <div>
+        <h4 id="noteTitle">Расписание обновляется автоматически</h4>
+        <p id="noteText">Данные загружаются из общего файла. Добавьте страницу на экран «Домой», чтобы открывать её как приложение.</p>
+      </div>
+    </section>
+
+    <section class="quote-card">
+      <span class="quote-mark" aria-hidden="true">“</span>
+      <div>
+        <p>Одним из наилучших дел мусульманина является вовремя совершённая молитва.</p>
+        <span>Пророк Мухаммад, мир ему</span>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="button button-primary" id="installButton" type="button">
+        <span aria-hidden="true">＋</span> На экран «Домой»
+      </button>
+      <button class="button button-ghost" id="refreshButton" type="button">
+        <span aria-hidden="true">↻</span> Обновить
+      </button>
+    </div>
+
+    <footer class="footer">
+      <span id="sourceLabel">Europe/Moscow · без расчётов</span>
+      <span id="updatedLabel"></span>
+    </footer>
+  </main>
+
+  <dialog class="sheet" id="installDialog">
+    <button class="sheet-close" id="installClose" type="button" aria-label="Закрыть">×</button>
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <span class="eyebrow">УСТАНОВКА</span>
+    <h2>Добавить на экран «Домой»</h2>
+    <p id="installIntro">Это не потребует App Store и не займёт лишнего места.</p>
+    <ol class="install-steps" id="installSteps">
+      <li>Откройте страницу в <strong>Safari</strong>.</li>
+      <li>Нажмите кнопку <strong>«Поделиться»</strong> внизу экрана.</li>
+      <li>Выберите <strong>«На экран „Домой“»</strong> и нажмите «Добавить».</li>
+    </ol>
+    <button class="button button-primary sheet-action" id="installDone" type="button">Понятно</button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">Для работы расписания включите JavaScript.</p>
+  </noscript>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
