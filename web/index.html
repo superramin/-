@@ -46,41 +46,39 @@
       </div>
     </header>
 
-    <section class="hero card" aria-labelledby="nextName">
-      <div class="hero-head">
+    <section class="next-strip card" aria-labelledby="nextName">
+      <div class="next-strip-head">
         <span class="eyebrow" id="nextLabel">СЛЕДУЮЩИЙ НАМАЗ</span>
         <span class="status-pill" id="statusPill">—</span>
       </div>
 
-      <div class="hero-main">
-        <div class="hero-name">
+      <div class="next-strip-main">
+        <div class="next-strip-name">
           <h2 id="nextName">—</h2>
           <p id="nextMeta">—</p>
         </div>
-        <div class="hero-time">
-          <span class="time-value" id="nextTime">—:—</span>
+        <div class="next-strip-time">
+          <span class="next-time" id="nextTime">—:—</span>
           <span class="countdown" id="countdown">—</span>
         </div>
       </div>
 
-      <div class="hero-foot">
-        <div class="progress-track" aria-hidden="true">
-          <span class="progress-fill" id="progressFill"></span>
-        </div>
-        <div class="hero-foot-copy">
-          <span id="phaseLabel">Сегодня</span>
-          <span id="sunriseLabel">Восход —</span>
-        </div>
+      <div class="progress-track next-progress" aria-hidden="true">
+        <span class="progress-fill" id="progressFill"></span>
       </div>
     </section>
 
-    <section class="schedule" aria-labelledby="todayHeading">
+    <section class="today-block card" aria-labelledby="todayHeading">
       <div class="section-head">
         <span class="rule" aria-hidden="true"></span>
         <h3 id="todayHeading">СЕГОДНЯ</h3>
         <span class="section-meta" id="sectionMeta">—</span>
       </div>
-      <div class="prayer-grid" id="prayerGrid" aria-label="Расписание намазов на сегодня"></div>
+      <div class="prayer-grid prayer-grid-large" id="prayerGrid" aria-label="Расписание намазов на сегодня"></div>
+      <div class="today-foot">
+        <span id="phaseLabel">—</span>
+        <span>5 НАМАЗОВ</span>
+      </div>
     </section>
 
     <section class="upcoming" id="upcomingSection" aria-labelledby="upcomingHeading" hidden>
